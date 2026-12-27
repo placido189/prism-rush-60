@@ -83,7 +83,8 @@ function drawTitle(ctx, w) {
   text(ctx, '▶  PRESS ENTER TO LAUNCH', 640, 438, 30, '#ffffff');
   text(ctx, 'ARROWS / WASD  STEER        SPACE  DASH (INVINCIBLE + SHATTER)', 640, 528, 24, COLORS.gold);
   text(ctx, 'DASH THROUGH RED SHARDS · NEAR MISSES PAY · GOLD STARS REPAIR HULL', 640, 572, 21, COLORS.dim);
-  text(ctx, '6 WAVES · 60 SECONDS · ONE MORE RUN?', 640, 642, 22, COLORS.green);
+  legend(ctx, 300, 630, COLORS.cyan, '= CORE +100'); legend(ctx, 560, 630, COLORS.red, '= SHARD: DASH IT'); legend(ctx, 880, 630, COLORS.gold, '= STAR +HULL');
+  text(ctx, w.best ? `BEST ${w.best.toLocaleString()} · BEAT IT` : '6 WAVES · 60 SECONDS · ONE MORE RUN?', 640, 678, 20, COLORS.green);
 }
 
 function drawHud(ctx, w) {
@@ -102,6 +103,8 @@ function drawHud(ctx, w) {
     ctx.globalAlpha = Math.min(1, w.bannerT);
     text(ctx, w.banner, 640, 150, 52, COLORS.magenta); ctx.globalAlpha = 1;
   }
+  if (w.elapsed < 6 && w.bannerT <= 0) text(ctx, w.elapsed < 3 ? 'STEER INTO CYAN CORES' : 'SPACE = DASH: INVINCIBLE, SHATTERS RED SHARDS', 640, 150, 27, '#ffffff');
+  if (w.combo >= 10) text(ctx, 'ON FIRE', 1252, 92, 19, COLORS.gold, 'right');
   if (left < 5.05 && left > 0) text(ctx, String(Math.ceil(left)), 640, 300, 110, COLORS.red);
 }
 
@@ -109,11 +112,18 @@ function drawEnd(ctx, w) {
   ctx.fillStyle = 'rgba(5,2,20,0.58)'; ctx.fillRect(0, 0, FIELD.width, FIELD.height);
   text(ctx, w.hull <= 0 ? 'SHIP DOWN' : 'TIME! RUN COMPLETE', 640, 150, 72, w.hull <= 0 ? COLORS.red : COLORS.green);
   text(ctx, w.score.toLocaleString(), 640, 262, 104, COLORS.gold);
-  text(ctx, `CORES ${w.coresGot}    MAX COMBO ×${w.maxCombo}    NEAR MISSES ${w.nearMiss}`, 640, 360, 28, '#ffffff');
+  text(ctx, `CORES ${w.coresGot}    SHATTERED ${w.shattered || 0}    MAX COMBO ×${w.maxCombo}    NEAR MISSES ${w.nearMiss}`, 640, 360, 27, '#ffffff');
+  if (w.newBest) text(ctx, '★ NEW BEST ★', 640, 212, 26, COLORS.green);
+  else if (w.best) text(ctx, `BEST ${w.best.toLocaleString()}`, 640, 212, 22, COLORS.dim);
   const rank = w.score > 9000 ? 'S — PRISM LEGEND' : w.score > 6500 ? 'A — NEON ACE' : w.score > 4200 ? 'B — VOID RUNNER' : w.score > 2200 ? 'C — ROOKIE SPARK' : 'D — KEEP DASHING';
   text(ctx, `RANK  ${rank}`, 640, 424, 36, COLORS.cyan);
   ctx.save(); ctx.fillStyle = 'rgba(0,246,255,0.92)'; ctx.shadowColor = COLORS.cyan; ctx.shadowBlur = 28;
   ctx.beginPath(); ctx.roundRect(410, 486, 460, 72, 36); ctx.fill(); ctx.restore();
   text(ctx, '↻  ENTER — RUN IT BACK', 640, 522, 30, '#04121a');
   text(ctx, 'TIP: DASH IS YOUR WEAPON — SHATTER SHARDS, DON’T JUST DODGE THEM', 640, 620, 22, COLORS.dim);
+}
+
+function legend(ctx, x, y, color, label) {
+  glow(ctx, color, 18, () => { ctx.fillStyle = color; poly(ctx, x, y, 13, color === COLORS.red ? 3 : 4, 0.6); ctx.fill(); });
+  text(ctx, label, x + 22, y, 19, '#ffffff', 'left');
 }

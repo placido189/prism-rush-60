@@ -5,7 +5,7 @@ export function stageShot(name, w) {
   startRun(w);
   w.elapsed = name === 'end' ? 60 : 34.6;
   w.score = name === 'end' ? 8740 : 6125;
-  w.combo = 18; w.maxCombo = 24; w.coresGot = name === 'end' ? 41 : 29; w.nearMiss = 7; w.hull = 2;
+  w.combo = 18; w.maxCombo = 24; w.shattered = 11; w.best = 9200; w.coresGot = name === 'end' ? 41 : 29; w.nearMiss = 7; w.hull = 2;
   w.banner = name === 'play' ? 'WAVE 4 · VOID RAIN' : ''; w.bannerT = name === 'play' ? 1.2 : 0;
   seedScene(w, 16, 14);
   w.player.x = 560; w.player.y = 470; w.player.angle = -0.5; w.player.dashT = 0.15;

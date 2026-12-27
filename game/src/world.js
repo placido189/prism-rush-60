@@ -7,7 +7,7 @@ export function makeWorld(seed = 1) {
   const stars = Array.from({ length: 150 }, () => ({ x: rng.range(0, FIELD.width), y: rng.range(0, FIELD.height), z: rng.range(0.25, 1), r: rng.range(0.7, 2.4) }));
   return {
     rng, stars, screen: 'title', time: 0, elapsed: 0, score: 0, best: 0, combo: 0, maxCombo: 0,
-    coresGot: 0, nearMiss: 0, hull: PLAYER.hull, shake: 0, flash: 0, banner: '', bannerT: 0,
+    coresGot: 0, nearMiss: 0, shattered: 0, hull: PLAYER.hull, shake: 0, flash: 0, banner: '', bannerT: 0, hitstop: 0, milestone: 0, newBest: false,
     player: { x: 640, y: 520, vx: 0, vy: 0, angle: -Math.PI / 2, dashT: 0, dashCd: 0, invuln: 0, trail: [] },
     cores: [], shards: [], particles: [], floaters: [], rings: [],
     coreTimer: 0.2, shardTimer: 0.7, starTimer: 4, lastWave: -1, events: [],
@@ -49,6 +49,7 @@ function burst(w, x, y, color, n = 18, power = 260) {
 function floater(w, x, y, text, color) { w.floaters.push({ x, y, text, color, life: 0.95 }); }
 
 export function updateWorld(w, dt, input) {
+  if (w.hitstop > 0 && w.screen === 'play') { w.hitstop -= dt; dt *= 0.12; } // impact freeze-frame
   w.time += dt;
   for (const s of w.stars) { s.y += (18 + s.z * 75) * dt * (w.screen === 'play' ? 1.7 : 0.55); if (s.y > FIELD.height + 4) { s.y = -4; s.x = w.rng.range(0, FIELD.width); } }
   w.particles = w.particles.filter((p) => (p.life -= dt) > 0);
@@ -73,7 +74,7 @@ export function updateWorld(w, dt, input) {
     w.rings.push({ x: 640, y: 360, r: 30, life: 0.8, color: '#ff2bd6' });
   }
   if (left <= 0 || w.hull <= 0) {
-    w.screen = 'end'; w.best = Math.max(w.best, w.score); w.events.push('end');
+    w.screen = 'end'; w.newBest = w.score > w.best && w.best > 0; w.best = Math.max(w.best, w.score); w.events.push('end');
     burst(w, w.player.x, w.player.y, '#00f6ff', 46, 380); return;
   }
 
@@ -109,6 +110,7 @@ export function updateWorld(w, dt, input) {
     else { c.x += c.vx * dt; c.y += c.vy * dt; }
     if (d < PLAYER.radius + c.r + 4) {
       c.dead = true; w.combo += 1; w.maxCombo = Math.max(w.maxCombo, w.combo); w.coresGot += 1;
+      if (w.combo >= 10 && w.combo % 10 === 0 && w.combo > w.milestone) { w.milestone = w.combo; floater(w, p.x, p.y - 70, `COMBO ×${w.combo} ON FIRE`, '#ffe600'); w.rings.push({ x: p.x, y: p.y, r: 24, life: 0.6, color: '#ffe600' }); w.events.push('milestone'); }
       const gain = (c.star ? 500 : c.golden ? 250 : 100) + Math.min(400, w.combo * 10);
       w.score += gain; floater(w, c.x, c.y - 18, `+${gain}`, c.golden ? '#ffe600' : '#00f6ff');
       burst(w, c.x, c.y, c.golden ? '#ffe600' : '#00f6ff', c.golden ? 30 : 18);
@@ -127,7 +129,8 @@ export function updateWorld(w, dt, input) {
     }
     if (d < PLAYER.radius + s.r - 7) {
       if (p.dashT > 0) {
-        s.dead = true; w.score += 150; w.combo += 2; floater(w, s.x, s.y, 'SHATTER +150', '#ff2bd6');
+        s.dead = true; w.score += 150; w.combo += 2; w.shattered += 1; w.hitstop = 0.045; w.shake = Math.max(w.shake, 5); floater(w, s.x, s.y, 'SHATTER +150', '#ff2bd6');
+        w.rings.push({ x: s.x, y: s.y, r: 12, life: 0.4, color: '#ff3355' });
         burst(w, s.x, s.y, '#ff3355', 28, 340); w.events.push('shatter');
       } else if (p.invuln <= 0) {
         s.dead = true; w.hull -= 1; w.combo = 0; p.invuln = 1.25; w.shake = 15; w.flash = 0.75;

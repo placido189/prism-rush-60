@@ -37,7 +37,7 @@ if (shot) {
       if (world.screen !== 'play' && input.take('enter', ' ', 'r')) { startRun(world); beep('wave'); }
       else if (world.screen === 'play' && input.take('r')) startRun(world);
       updateWorld(world, 1 / 60, input);
-      for (const e of world.events.splice(0)) beep(e);
+      for (const e of world.events.splice(0)) beep(e, world.combo);
       input.clearFrame(); acc -= 1 / 60;
     }
     draw();

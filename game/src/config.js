@@ -10,4 +10,5 @@ export const PLAYER = { radius: 22, speed: 520, dashSpeed: 980, dashTime: 0.22, 
 export const SPAWN = { coreEvery: 0.85, shardEvery: 0.78, starEvery: 7.5 };
 export const WAVE_NAMES = ['IGNITION', 'CROSSFIRE', 'PRISM STORM', 'VOID RAIN', 'OVERDRIVE', 'FINAL FLASH'];
 export function waveAt(elapsed) { return Math.min(5, Math.floor(elapsed / 10)); }
-export function difficultyAt(elapsed) { return 1 + elapsed / 22; }
+// Gentle first waves to learn, steep final flash: 1.0 -> ~2.75 by 60s.
+export function difficultyAt(elapsed) { return 1 + Math.pow(Math.min(60, elapsed) / 60, 1.55) * 1.75; }
